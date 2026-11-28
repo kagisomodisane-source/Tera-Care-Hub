@@ -1,3 +1,11 @@
+## 28-11-2026 — Android: no more side scrollbars
+
+- Cause: `Layout.jsx` styled `::-webkit-scrollbar` for the whole app (8 px gradient bars). Android Chrome then draws a permanent bar beside every scroll area. iPhones ignore that styling.
+- The styled bars now apply only on mouse/trackpad screens (`(hover: hover) and (pointer: fine)`).
+- On touch phones and tablets, scrollbars are hidden (`index.css`). Scrolling by finger, with momentum, is unchanged.
+- Defined the `scrollbar-hide` / `scrollbar-none` classes, which the Settings tabs and chat category rows used but which never existed.
+- All checks and the build pass. Checkpoint 6b0b2fe56382d7211c6d6f88, published.
+
 ## 27-11-2026 — iPhone home-screen app: dialog fields stay above the keyboard
 
 - Pop-up dialogs no longer re-centre on the shrunken screen while the keyboard is up. They pin to the top of the visible area, which leaves the most room above the keyboard. The 0.26 s slide animation is gone, so a field is never measured mid-animation (`src/index.css`).
