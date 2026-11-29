@@ -1,3 +1,17 @@
+## 29-11-2026 — Android: vertical scrolling no longer gets stuck
+
+Staff on Android reported pages that would not scroll. The scrollbar change of 28-11 did not cause it: it only hides the bar. Three older causes were reproduced on an emulated Pixel 7 with real touch swipes, then fixed:
+
+1. **Short lists blocked the page.** A mobile rule in `Layout.jsx` gave every `overflow-y-auto` box `overscroll-behavior: contain`. A swipe starting on a list that had reached its end moved nothing (page moved 0 px; now the full swipe). iPhones before iOS 16 ignore the rule, which is why it showed on Android. It now applies to pop-ups only.
+2. **Cards and wrappers caught swipes.** `overflow-x: hidden` quietly makes an element a vertical scroll box. If its content poked out by even 3 px, it took the swipe and the page did not move (0 px; now 152 px).
+   - The mobile card rule now uses `overflow-x: clip`.
+   - On phones and tablets, `overflow-x-hidden` elements (49 uses) clip too. Left alone: `<main>`, the tab panels, the app shell, anything that sets its own vertical overflow, and chat.
+3. **Pull-to-refresh stole the swipe up inside a list.** With the page at its top, swiping down in a scrolled list was taken as a pull: the list did not move and a refresh fired.
+   - `PullToRefresh.jsx` now ignores the gesture when a box under the finger is scrolled (list 400 → 248, no refresh).
+   - A real pull at the top still refreshes.
+
+`verify-android-scroll`: 21 checks, all passing. All checks and the build pass. Checkpoint 6b0bd37e47682a31a30f518d, published.
+
 ## 28-11-2026 — Android: no more side scrollbars
 
 - Cause: `Layout.jsx` styled `::-webkit-scrollbar` for the whole app (8 px gradient bars). Android Chrome then draws a permanent bar beside every scroll area. iPhones ignore that styling.
