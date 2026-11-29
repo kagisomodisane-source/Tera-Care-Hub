@@ -1,3 +1,10 @@
+## 29-11-2026 — My Visit Notes: reviewed notes cleared after 36 hours
+
+- For every staff member, a visit note leaves the My Visit Notes list 36 hours after a manager reviewed it, using `reviewed_at`, or the note's last update for older reviews without it. The note itself is unchanged; this affects the view only.
+- Choosing "Reviewed" in the filters still lists them. A line under the list says how many were cleared and how to see them.
+- If every matching note is only hidden this way, the misleading "No notes match your filters" card is no longer shown.
+- New `verify:my-visit-notes` (6 checks, including the draft compact cards from earlier today) is part of `verify:all`. All checks and the build pass. Checkpoint 6b0ca1d47e94edef5c5af0d3, published.
+
 ## 29-11-2026 — Draft visit notes shown as compact cards
 
 - On My Visit Notes, a saved-but-unsubmitted note now appears as a compact card in the Completed Shifts grid: the same small format as a completed shift, but with the yellow ring, the shared "Draft — not submitted" label, and an orange **Edit** button (resumes the draft) in place of **Add Note**.
