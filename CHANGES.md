@@ -1,3 +1,11 @@
+## 29-11-2026 — Draft visit notes shown as compact cards
+
+- On My Visit Notes, a saved-but-unsubmitted note now appears as a compact card in the Completed Shifts grid: the same small format as a completed shift, but with the yellow ring, the shared "Draft — not submitted" label, and an orange **Edit** button (resumes the draft) in place of **Add Note**.
+- A shift whose only note is a draft shows that draft card in its place. Drafts whose shift isn't in the grid (outside the 7-day window, not marked completed yet, or with no shift) get their own compact card first. "Pending Notes" counts them.
+- The large note cards below now list submitted notes only, so a draft isn't shown twice. If the only notes are drafts, the "no notes match your filters" message no longer appears.
+- Files: `CompletedShiftsSection.jsx` (new `draftNotes` and `shifts` props) and `MyVisitNotes.jsx`.
+- Checked in a phone-width preview (no page errors). All checks and the build pass. Checkpoint 6b0c8085b468b2d5dc1c41f8, published.
+
 ## 29-11-2026 — Performance metrics calculate again
 
 - **Cause:** on 03-08-2026 two changes were made together:
