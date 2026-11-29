@@ -1,3 +1,16 @@
+## 29-11-2026 — Performance metrics calculate again
+
+- **Cause:** on 03-08-2026 two changes were made together:
+  - My Performance started refreshing a staff member's own metrics whenever they were over 15 minutes old;
+  - `calculateStaffPerformance` let staff calculate their own.
+
+  Four minutes later the function change was reverted ("Admin access required" came back), but the page change stayed. Every staff refresh was then refused (401), and staff saw "Failed to update performance metrics" on each visit. Metrics changed only when an admin pressed "Calculate all"; the last time was 20-11-2026. No other code was involved: the function's shared helpers, data access and the app's data cache were all checked.
+- **Fix:**
+  - Restored the 03-08 rule. Staff may calculate their own metrics (email compared regardless of letter case); admins and managers may calculate anyone's. Privilege comes from the platform role, and `app_role` is already narrowed by `authedUser`, so it can't be used to claim more access.
+  - The automatic background refresh no longer shows an error message. A refresh the person asks for still reports failures.
+- New `verify:performance` (7 checks) runs the function's real permission rule against sample staff, manager and admin accounts. It's included in `verify:all`.
+- All checks and the build pass. Checkpoint 6b0be8c47833573bdc235438, published. The live function now answers an unsigned call with "Unauthorized", not "Admin access required".
+
 ## 29-11-2026 — Android: vertical scrolling no longer gets stuck
 
 Staff on Android reported pages that would not scroll. The scrollbar change of 28-11 did not cause it: it only hides the bar. Three older causes were reproduced on an emulated Pixel 7 with real touch swipes, then fixed:
