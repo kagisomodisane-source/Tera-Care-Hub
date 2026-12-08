@@ -1,3 +1,28 @@
+## 08-12-2026 — Service user mandatory fields: cause found, fixed and locked
+
+**Investigation.** No code that decides mandatory fields had changed:
+
+| What | Last changed |
+|---|---|
+| Database required fields (full name, date of birth, NHS number, address, status; the live schema matches the code) | 08-06 |
+| New/Edit dialog markings | 08-06 |
+| Server create rule | 29-10 |
+| Default visit-note mandatory fields | April |
+
+The only code changes since 29-11 were two routine Base44 package bumps.
+
+**Cause.** Every service-user save sent the page's whole copy of the record plus the one change (`{ ...client, contact_persons }`). This happened on the profile page (care plan, contacts, staff preferences, risk profile, MAR chart, Edit dialog), and also in the visit-note configurator, MAR chart, form mapping, form upload analyser, and moving a service user into or out of a location. A copy minutes old, from another admin, tab or device, quietly put back older values of every other field, including visit-note mandatory fields. Nobody edited them; a save of something else restored an older list.
+
+**Fixes.**
+- New `changedClientFields` (`src/components/clients/clientChanges.js`). Every save now sends only the fields that changed. `Client.update` merges: the medication sync, manager auto-assign and timing review have always sent single fields.
+- The visit-note configurator saves only `visit_note_config`, stamped with `updated_by`, `updated_by_name` and `updated_at`. The screen shows "Last changed … by …".
+- The Edit dialog had no validation and could save a private, non-onboarding service user with no date of birth or NHS number. It now applies the same rule as New and the server, with asterisks to match.
+
+**Lock.**
+- `docs/PROTECTED_RULES.md` lists the rules and tells any person or AI agent not to change them without the owner's explicit instruction.
+- `verify:protected-rules` (9 checks, in `verify:all`) fails if any of these change: the required fields, the create/edit rules, the default mandatory fields, or the configured-list override. It also fails if any code saves a service user by spreading a copy of the record (it found and fixed the two in `residencyTransfer.js`).
+- All checks and the build pass. Checkpoint 6b17bcaac6b04b08f35dcc39, published.
+
 ## 29-11-2026 — My Visit Notes: reviewed notes cleared after 36 hours
 
 - For every staff member, a visit note leaves the My Visit Notes list 36 hours after a manager reviewed it, using `reviewed_at`, or the note's last update for older reviews without it. The note itself is unchanged; this affects the view only.
